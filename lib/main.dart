@@ -94,7 +94,7 @@ class ShopStore extends ChangeNotifier {
   int get todayExpenses=>cash.where((e)=>!e.income&&isToday(e.date)).fold(0,(a,e)=>a+e.amount);
   int get revenue=>sales.fold(0,(a,s)=>a+s.total);
   int get cogs=>sales.fold(0,(a,s)=>a+s.items.fold<int>(0,(b,i)=>b+(i['cost'] as int)*(i['qty'] as int)));
-  int get expenses=>cash.where((e)=>!e.income).fold(0,(a,e)=>a+e.amount);
+  int get expenses=>cash.where((e)=>!e.income&&e.category!='Pembelian stok').fold(0,(a,e)=>a+e.amount);
   int get gross=>revenue-cogs;
   int get net=>gross-expenses;
   int get balance=>revenue+cash.fold(0,(a,e)=>a+(e.income?e.amount:-e.amount));
