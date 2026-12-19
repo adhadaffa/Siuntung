@@ -28,8 +28,10 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Android project files
-        run: flutter create --platforms=android --org id.siuntung --project-name siuntung .
+      - name: Generate Android platform files without replacing app code
+        run: |
+          flutter create --platforms=android --org id.siuntung --project-name siuntung /tmp/siuntung_bootstrap
+          cp -R /tmp/siuntung_bootstrap/android ./android
 
       - name: Install packages
         run: flutter pub get
