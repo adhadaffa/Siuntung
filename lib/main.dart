@@ -233,12 +233,14 @@ class MainPage extends StatelessWidget {
   @override
   Widget build(BuildContext context){
     final pages=[Dashboard(store:store),Cashier(store:store),Stock(store:store),Cash(store:store),Report(store:store)];
+    final allowed = store.role=='Kasir' ? [0,1] : store.role=='Admin' ? [0,2,3,4] : [0,1,2,3,4];
+    if (!allowed.contains(store.tab)) store.tab=allowed.first;
     return Scaffold(
       body:IndexedStack(index:store.tab,children:pages),
       bottomNavigationBar:NavigationBar(
-        selectedIndex:store.tab,
-        onDestinationSelected:(i){store.tab=i;store.notifyListeners();},
-        destinations:List.generate(5,(i)=>NavigationDestination(icon:Icon(icons[i]),label:labels[i])),
+        selectedIndex:allowed.indexOf(store.tab),
+        onDestinationSelected:(i){store.tab=allowed[i];store.notifyListeners();},
+        destinations:allowed.map((i)=>NavigationDestination(icon:Icon(icons[i]),label:labels[i])).toList(),
       ),
     );
   }
@@ -298,7 +300,7 @@ class Dashboard extends StatelessWidget {
       ]))),
       if(store.lowStock.isNotEmpty) Card(color:const Color(0xFFFFF3D6),child:ListTile(leading:const Icon(Icons.warning_amber_rounded,color:Color(0xFF916C1B)),title:Text(store.lowStock.length.toString()+' produk hampir habis',style:const TextStyle(fontWeight:FontWeight.w900)),subtitle:const Text('Periksa stok minimum produk.'))),
       const SizedBox(height:10),
-      SizedBox(width:double.infinity,height:50,child:FilledButton.icon(onPressed:(){store.tab=1;store.notifyListeners();},icon:const Icon(Icons.add),label:const Text('Transaksi Baru'))),
+      if(store.role!='Admin') SizedBox(width:double.infinity,height:50,child:FilledButton.icon(onPressed:(){store.tab=1;store.notifyListeners();},icon:const Icon(Icons.add),label:const Text('Transaksi Baru'))),
     ])),
   ]);
 }
